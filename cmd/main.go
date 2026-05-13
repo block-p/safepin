@@ -6,6 +6,7 @@ import (
 	"safepin/internal/config"
 	"safepin/internal/db"
 	"safepin/internal/handler"
+	"safepin/internal/middlewares/throtteler"
 	"safepin/internal/model"
 
 	"github.com/gin-gonic/gin"
@@ -25,14 +26,18 @@ func init() {
 }
 
 func main() {
+	thMiddleware := throtteler.NewRatelimiter(1, 1)
 
 	s := gin.Default()
 	s.LoadHTMLGlob("frontend/templates/*")
 	s.GET("/", handler.IndexPage)
 	s.GET("/messages/:slug", handler.MessagePage)
 
-	s.POST("/api/messages", handler.PostMessage(DB))
-	s.GET("/api/messages/:slug", handler.GetMessage(DB))
+	apiHandler := s.Group("/api")
+	apiHandler.Use(thMiddleware())
+
+	apiHandler.POST("/messages", handler.PostMessage(DB))
+	apiHandler.GET("/messages/:slug", handler.GetMessage(DB))
 
 	s.Run(":8080")
 
