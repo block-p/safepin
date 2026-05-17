@@ -18,9 +18,9 @@ func InitEnvs(RootPath string, filenames ...string) {
 		envLog.Println("env file:", v, "added.")
 	}
 
-	err := godotenv.Load()
+	err := godotenv.Load(envfiles...)
 	if err != nil {
-		envLog.Fatal("Error loading .env file", err)
+		envLog.Println("No .env file found, using environment variables")
 	}
 
 }
